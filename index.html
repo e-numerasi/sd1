@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pertidaksamaan Linear - Jajanan Cerdas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #4A90E2;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .aq-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .aq-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 200px;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .aq-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .aq-card.active {
+            border-color: #4A90E2;
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .aq-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .aq-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .aq-description {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .phase {
+            margin-bottom: 40px;
+            padding: 25px;
+            border-left: 5px solid #4A90E2;
+            background: rgba(74, 144, 226, 0.05);
+            border-radius: 10px;
+        }
+
+        .phase-title {
+            font-size: 1.8rem;
+            color: #4A90E2;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-help {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            font-size: 1.2rem;
+            padding: 8px 15px;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .example-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+        }
+
+        .solution-area {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #4A90E2;
+        }
+
+        .validation-result {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .validation-result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .validation-result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .hint-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .hint-box.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 200px; }
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #4A90E2;
+            color: white;
+            font-weight: bold;
+        }
+
+        .interactive-graph {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #4A90E2;
+            border-radius: 10px;
+            margin: 20px 0;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #4A90E2;
+        }
+
+        @media (max-width: 768px) {
+            .aq-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Jajanan Cerdas: Sistem Pertidaksamaan Linear</h1>
+            <p>Belajar matematika sambil menyelesaikan masalah jajanan di kantin sekolah dengan pendekatan yang sesuai dengan kemampuan Anda!</p>
+        </div>
+
+        <div class="aq-selector">
+            <div class="aq-card" data-aq="quitter">
+                <span class="aq-icon">🚩</span>
+                <div class="aq-title">Quitter</div>
+                <div class="aq-description">Saya ingin belajar step-by-step dengan banyak contoh dan bantuan</div>
+            </div>
+            <div class="aq-card" data-aq="camper">
+                <span class="aq-icon">⛺</span>
+                <div class="aq-title">Camper</div>
+                <div class="aq-description">Saya siap mencoba dengan panduan sewajarnya</div>
+            </div>
+            <div class="aq-card" data-aq="climber">
+                <span class="aq-icon">🏔️</span>
+                <div class="aq-title">Climber</div>
+                <div class="aq-description">Saya suka tantangan dan eksplorasi mandiri</div>
+            </div>
+        </div>
+
+        <!-- Content untuk Quitter -->
+        <div id="quitter-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="quitter-progress"></div>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Mari Belajar Bersama</div>
+                <div class="example-box">
+                    <h3>💡 Contoh Lengkap: Masalah Jajanan di Kantin</h3>
+                    <p><strong>Cerita:</strong> Andi memiliki uang Rp 10.000 untuk jajan. Di kantin ada:</p>
+                    <ul style="margin: 10px 0 10px 30px;">
+                        <li>Nastar: Rp 2.000 per buah</li>
+                        <li>Lolipop: Rp 3.500 per buah</li>
+                    </ul>
+                    <p><strong>Aturan kantin:</strong></p>
+                    <ul style="margin: 10px 0 10px 30px;">
+                        <li>Maksimal belanja Rp 10.000</li>
+                        <li>Maksimal 5 buah total</li>
+                        <li>Minimal beli 1 buah</li>
+                    </ul>
+                    
+                    <div style="background: #f0f8ff; padding: 15px; margin: 15px 0; border-radius: 8px;">
+                        <strong>🔍 Langkah Penyelesaian:</strong><br>
+                        1. Tentukan variabel: x = jumlah nastar, y = jumlah lolipop<br>
+                        2. Buat pertidaksamaan:<br>
+                        &nbsp;&nbsp;&nbsp;• 2000x + 3500y ≤ 10000 (batasan uang)<br>
+                        &nbsp;&nbsp;&nbsp;• x + y ≤ 5 (batasan jumlah)<br>
+                        &nbsp;&nbsp;&nbsp;• x + y ≥ 1 (minimal beli)<br>
+                        &nbsp;&nbsp;&nbsp;• x ≥ 0, y ≥ 0 (tidak negatif)<br>
+                        3. Cek kombinasi: (2,1) → 2×2000 + 1×3500 = 7500 ≤ 10000 ✅
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>🎯 Sekarang Anda coba! Jika x = jumlah nastar, y = jumlah lolipop, tuliskan variabel:</label>
+                    <input type="text" id="quitter-variables" placeholder="Contoh: x = jumlah nastar, y = jumlah lolipop">
+                </div>
+
+                <div class="input-group">
+                    <label>💰 Tuliskan batasan uang (gunakan x dan y):</label>
+                    <input type="text" id="quitter-budget" placeholder="Contoh: 2000x + 3500y ≤ 10000">
+                </div>
+
+                <div class="hint-box" id="quitter-hint-1">
+                    💡 <strong>Bantuan:</strong> Ingat, nastar Rp 2.000 dan lolipop Rp 3.500. Total tidak boleh lebih dari Rp 10.000!
+                </div>
+
+                <button class="btn" onclick="checkQuitterAnswer(1)">Periksa Jawaban</button>
+                <button class="btn" onclick="showHint('quitter-hint-1')">💡 Minta Bantuan</button>
+                <div id="quitter-result-1" class="validation-result" style="display: none;"></div>
+            </div>
+
+            <div class="phase" id="quitter-phase-2" style="display: none;">
+                <div class="phase-title">🏃 Fase Tengah: Latihan Mandiri</div>
+                <p style="margin-bottom: 20px;">Sekarang coba tanpa contoh! <strong>Kamu pasti bisa! 💪</strong></p>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>📝 Langkah 1: Identifikasi Besaran yang Dibatasi</h4>
+                    <p>Dalam masalah kantin, ada 2 besaran utama yang dibatasi. Apa saja?</p>
+                </div>
+
+                <div class="input-group">
+                    <label>🔢 Besaran pertama yang dibatasi:</label>
+                    <select id="quitter-constraint1">
+                        <option value="">Pilih...</option>
+                        <option value="uang">Jumlah uang</option>
+                        <option value="item">Jumlah item</option>
+                        <option value="waktu">Waktu belanja</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>🔢 Besaran kedua yang dibatasi:</label>
+                    <select id="quitter-constraint2">
+                        <option value="">Pilih...</option>
+                        <option value="uang">Jumlah uang</option>
+                        <option value="item">Jumlah item</option>
+                        <option value="waktu">Waktu belanja</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="checkQuitterAnswer(2)">Lanjutkan</button>
+                <div id="quitter-result-2" class="validation-result" style="display: none;"></div>
+            </div>
+
+            <div class="phase" id="quitter-phase-3" style="display: none;">
+                <div class="phase-title">🎖️ Fase Akhir: Tantangan Mandiri</div>
+                
+                <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>🎯 Masalah Baru</h4>
+                    <p>Maya memiliki Rp 15.000 untuk jajan. Di warung tersedia:</p>
+                    <ul>
+                        <li>Bakso: Rp 5.000 per porsi</li>
+                        <li>Es krim: Rp 3.000 per cup</li>
+                    </ul>
+                    <p><strong>Aturan:</strong> Maksimal 4 item, minimal 1 item</p>
+                </div>
+
+                <div class="solution-area">
+                    <div class="input-group">
+                        <label>📝 Definisikan variabel:</label>
+                        <textarea id="quitter-final-vars" rows="2" placeholder="Tuliskan definisi variabel x dan y"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>⚖️ Tulis sistem pertidaksamaan lengkap:</label>
+                        <textarea id="quitter-final-system" rows="4" placeholder="Tulis semua pertidaksamaan (satu per baris)"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>✅ Sebutkan solusi valid:</label>
+                        <textarea id="quitter-final-solutions" rows="3" placeholder="Contoh: (1,1), (2,0), (0,2)"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkQuitterAnswer(3)">Selesaikan</button>
+                <button class="btn-help" onclick="showHelpDialog()" style="display: none;" id="quitter-help-btn">🆘</button>
+                <div id="quitter-result-3" class="validation-result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Content untuk Camper -->
+        <div id="camper-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="camper-progress"></div>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Pilih Konteks</div>
+                <p style="margin-bottom: 20px;">Pilih salah satu konteks berikut untuk dimodelkan menjadi sistem pertidaksamaan:</p>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card" onclick="selectCamperContext(1)">
+                        <h4>🍕 Konteks A: Warung Pizza</h4>
+                        <p>Rina punya Rp 50.000. Pizza slice Rp 8.000, minuman Rp 5.000. Maksimal 8 item, minimal 2 item.</p>
+                    </div>
+                    <div class="comparison-card" onclick="selectCamperContext(2)">
+                        <h4>🎮 Konteks B: Game Center</h4>
+                        <p>Budi punya 100 token. Game A butuh 15 token, Game B butuh 25 token. Maksimal 6 game, minimal 1 game.</p>
+                    </div>
+                </div>
+
+                <div id="camper-selected-context" style="display: none;">
+                    <div style="background: #e8f4fd; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                        <h4>📝 Panduan Pemodelan:</h4>
+                        <p>1. Tentukan variabel (x dan y untuk 2 jenis pilihan)</p>
+                        <p>2. Tuliskan pertidaksamaan untuk setiap batasan</p>
+                        <p>3. Jangan lupa batasan non-negatif</p>
+                    </div>
+
+                    <div class="solution-area">
+                        <div class="input-group">
+                            <label>🔤 Tuliskan definisi variabel:</label>
+                            <textarea id="camper-variables" rows="2" placeholder="x = ..., y = ..."></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label>⚖️ Tuliskan sistem pertidaksamaan:</label>
+                            <textarea id="camper-inequalities" rows="5" placeholder="Tulis semua pertidaksamaan"></textarea>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="checkCamperAnswer(1)">Periksa Model</button>
+                    <div id="camper-result-1" class="validation-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="phase" id="camper-phase-2" style="display: none;">
+                <div class="phase-title">🚀 Fase Tengah: Konteks Baru</div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>🛍️ Konteks Baru: Belanja Online</h4>
+                    <p>Sari berbelanja online dengan budget Rp 200.000. Baju Rp 75.000, celana Rp 60.000. Ongkir gratis minimal 3 item, maksimal keranjang 5 item.</p>
+                </div>
+
+                <div class="solution-area">
+                    <div class="input-group">
+                        <label>📝 Buat model lengkap (tanpa panduan):</label>
+                        <textarea id="camper-model2" rows="6" placeholder="Definisi variabel dan sistem pertidaksamaan"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🎯 Temukan solusi valid:</label>
+                        <input type="text" id="camper-solutions2" placeholder="(x1,y1), (x2,y2), (x3,y3)">
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkCamperAnswer(2)">Validasi</button>
+                <div id="camper-result-2" class="validation-result" style="display: none;"></div>
+            </div>
+
+            <div class="phase" id="camper-phase-3" style="display: none;">
+                <div class="phase-title">🏆 Fase Akhir: Analisis Komparatif</div>
+                
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Model A (Pilihan Anda)</h4>
+                        <div id="camper-model-a"></div>
+                    </div>
+                    <div class="comparison-card">
+                        <h4>Model B (Konteks Berbeda)</h4>
+                        <p>Konteks: Alokasi waktu belajar</p>
+                        <p>x = jam matematika, y = jam fisika</p>
+                        <p>x + y ≤ 8 (maksimal 8 jam)</p>
+                        <p>x + y ≥ 4 (minimal 4 jam)</p>
+                        <p>x ≥ 1, y ≥ 1</p>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>🤔 Menurut Anda, model mana yang lebih realistis dan mengapa?</label>
+                    <textarea id="camper-comparison" rows="4" placeholder="Bandingkan kedua model dan berikan alasan"></textarea>
+                </div>
+
+                <button class="btn" onclick="checkCamperAnswer(3)">Selesai</button>
+                <div id="camper-result-3" class="validation-result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Content untuk Climber -->
+        <div id="climber-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="climber-progress"></div>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Konteks Terbuka</div>
+                
+                <div style="background: #f0f8ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>🎭 Tantangan Kreatif</h4>
+                    <p>Buat model sistem pertidaksamaan untuk konteks berikut:</p>
+                    <p><strong>"Mengatur jadwal belajar dan olahraga dalam seminggu"</strong></p>
+                </div>
+
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <strong>💭 Pertanyaan Pemandu:</strong> Apa saja batasannya? Pertimbangkan waktu total, keseimbangan, dan kebutuhan minimal.
+                </div>
+
+                <div class="solution-area">
+                    <div class="input-group">
+                        <label>📋 Definisikan konteks lengkap:</label>
+                        <textarea id="climber-context" rows="3" placeholder="Jelaskan situasi, asumsi, dan parameter yang Anda tentukan"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔤 Variabel:</label>
+                        <input type="text" id="climber-variables" placeholder="x = ..., y = ...">
+                    </div>
+
+                    <div class="input-group">
+                        <label>⚖️ Sistem pertidaksamaan:</label>
+                        <textarea id="climber-system" rows="5" placeholder="Tuliskan semua batasan"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>✅ Solusi valid (minimal 5):</label>
+                        <textarea id="climber-solutions" rows="3" placeholder="Daftar kombinasi yang memenuhi sistem"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkClimberAnswer(1)">Evaluasi Model</button>
+                <div id="climber-result-1" class="validation-result" style="display: none;"></div>
+            </div>
+
+            <div class="phase" id="climber-phase-2" style="display: none;">
+                <div class="phase-title">🔄 Fase Tengah: Modifikasi Asumsi</div>
+                
+                <div style="background: #ffe6e6; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>🔧 Tantangan Adaptasi</h4>
+                    <p><strong>Perubahan kondisi:</strong> "Bagaimana jika waktu olahraga minimal harus 3 jam per minggu?"</p>
+                    <p>Modifikasi model Anda sesuai kondisi baru ini.</p>
+                </div>
+
+                <div class="solution-area">
+                    <div class="input-group">
+                        <label>🔄 Model yang dimodifikasi:</label>
+                        <textarea id="climber-modified" rows="5" placeholder="Tulis sistem pertidaksamaan yang sudah dimodifikasi"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📊 Analisis dampak:</label>
+                        <textarea id="climber-impact" rows="4" placeholder="Bagaimana perubahan ini mempengaruhi solusi? Bandingkan dengan model awal."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>✅ Solusi baru:</label>
+                        <textarea id="climber-new-solutions" rows="3" placeholder="Solusi yang masih valid setelah modifikasi"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkClimberAnswer(2)">Analisis Perubahan</button>
+                <div id="climber-result-2" class="validation-result" style="display: none;"></div>
+            </div>
+
+            <div class="phase" id="climber-phase-3" style="display: none;">
+                <div class="phase-title">🎨 Fase Akhir: Rancang Masalah</div>
+                
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>👥 Proyek Kolaboratif</h4>
+                    <p>Rancang masalah sistem pertidaksamaan original, lalu "serahkan" ke teman untuk diselesaikan.</p>
+                </div>
+
+                <div class="solution-area">
+                    <div class="input-group">
+                        <label>📝 Judul masalah Anda:</label>
+                        <input type="text" id="climber-title" placeholder="Berikan judul yang menarik">
+                    </div>
+
+                    <div class="input-group">
+                        <label>📖 Cerita/konteks masalah:</label>
+                        <textarea id="climber-story" rows="4" placeholder="Tulis narasi lengkap yang menarik"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>❓ Pertanyaan untuk teman:</label>
+                        <textarea id="climber-question" rows="3" placeholder="Apa yang harus diselesaikan oleh teman Anda?"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔑 Kunci jawaban (untuk Anda):</label>
+                        <textarea id="climber-answer-key" rows="4" placeholder="Model dan solusi lengkap"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📈 Tingkat kesulitan (1-5):</label>
+                        <select id="climber-difficulty">
+                            <option value="1">1 - Sangat Mudah</option>
+                            <option value="2">2 - Mudah</option>
+                            <option value="3">3 - Sedang</option>
+                            <option value="4">4 - Sulit</option>
+                            <option value="5">5 - Sangat Sulit</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkClimberAnswer(3)">Finalisasi Masalah</button>
+                <div id="climber-result-3" class="validation-result" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Help -->
+    <div id="helpModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+            <h3>🆘 Butuh Bantuan?</h3>
+            <p>Jangan khawatir! Berikut beberapa tips:</p>
+            <ul style="margin: 15px 0 15px 30px;">
+                <li>Identifikasi dulu variabel (x dan y)</li>
+                <li>Cari batasan-batasan yang ada</li>
+                <li>Tulis dalam bentuk pertidaksamaan</li>
+                <li>Periksa dengan substitusi nilai</li>
+            </ul>
+            <button class="btn" onclick="closeHelpModal()">Mengerti!</button>
+        </div>
+    </div>
+
+    <script>
+        let currentAQ = null;
+        let currentPhase = 1;
+
+        // Event listeners
+        document.querySelectorAll('.aq-card').forEach(card => {
+            card.addEventListener('click', () => {
+                selectAQ(card.dataset.aq);
+            });
+        });
+
+        function selectAQ(aq) {
+            currentAQ = aq;
+            currentPhase = 1;
+            
+            // Update UI
+            document.querySelectorAll('.aq-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-aq="${aq}"]`).classList.add('active');
+            
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById(`${aq}-content`).classList.add('active');
+            
+            updateProgress(aq, 0);
+        }
+
+        function selectCamperContext(context) {
+            document.querySelectorAll('.comparison-card').forEach(card => {
+                card.style.border = '2px solid #ddd';
+            });
+            event.target.closest('.comparison-card').style.border = '2px solid #4A90E2';
+            document.getElementById('camper-selected-context').style.display = 'block';
+        }
+
+        function updateProgress(aq, percentage) {
+            document.getElementById(`${aq}-progress`).style.width = `${percentage}%`;
+        }
+
+        function showHint(hintId) {
+            const hint = document.getElementById(hintId);
+            hint.classList.add('show');
+        }
+
+        function showHelpDialog() {
+            document.getElementById('helpModal').style.display = 'block';
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+
+        // Quitter validation functions
+        function checkQuitterAnswer(phase) {
+            let result = document.getElementById(`quitter-result-${phase}`);
+            let nextPhase = document.getElementById(`quitter-phase-${phase + 1}`);
+            
+            if (phase === 1) {
+                let variables = document.getElementById('quitter-variables').value.toLowerCase();
+                let budget = document.getElementById('quitter-budget').value.toLowerCase();
+                
+                let variablesOK = variables.includes('nastar') && variables.includes('lolipop');
+                let budgetOK = budget.includes('2000') && budget.includes('3500') && budget.includes('≤') || budget.includes('<=');
+                
+                if (variablesOK && budgetOK) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🎉 Benar! Anda berhasil memahami konsep variabel dan batasan!';
+                    result.style.display = 'block';
+                    updateProgress('quitter', 33);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Belum tepat. Periksa kembali definisi variabel dan formula batasan uang.';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 2) {
+                let c1 = document.getElementById('quitter-constraint1').value;
+                let c2 = document.getElementById('quitter-constraint2').value;
+                
+                if ((c1 === 'uang' && c2 === 'item') || (c1 === 'item' && c2 === 'uang')) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '✅ Tepat! Uang dan jumlah item adalah dua besaran yang dibatasi.';
+                    result.style.display = 'block';
+                    updateProgress('quitter', 66);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                        document.getElementById('quitter-help-btn').style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Coba pikirkan lagi. Apa saja yang dibatasi dalam masalah kantin?';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 3) {
+                let vars = document.getElementById('quitter-final-vars').value;
+                let system = document.getElementById('quitter-final-system').value;
+                let solutions = document.getElementById('quitter-final-solutions').value;
+                
+                let hasVars = vars.includes('bakso') || vars.includes('es krim');
+                let hasSystem = system.includes('5000') && system.includes('3000') && system.includes('15000');
+                let hasSolutions = solutions.length > 10;
+                
+                if (hasVars && hasSystem && hasSolutions) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🏆 Luar biasa! Anda telah menguasai sistem pertidaksamaan linear! Selamat!';
+                    result.style.display = 'block';
+                    updateProgress('quitter', 100);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Masih ada yang kurang lengkap. Periksa kembali setiap bagian.';
+                    result.style.display = 'block';
+                }
+            }
+        }
+
+        // Camper validation functions
+        function checkCamperAnswer(phase) {
+            let result = document.getElementById(`camper-result-${phase}`);
+            let nextPhase = document.getElementById(`camper-phase-${phase + 1}`);
+            
+            if (phase === 1) {
+                let variables = document.getElementById('camper-variables').value;
+                let inequalities = document.getElementById('camper-inequalities').value;
+                
+                if (variables.length > 10 && inequalities.length > 20) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '👍 Model terlihat baik! Mari lanjut ke konteks yang lebih kompleks.';
+                    result.style.display = 'block';
+                    document.getElementById('camper-model-a').innerHTML = `
+                        <p><strong>Variabel:</strong> ${variables}</p>
+                        <p><strong>Sistem:</strong></p>
+                        <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; white-space: pre-wrap;">${inequalities}</pre>
+                    `;
+                    updateProgress('camper', 33);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Model belum lengkap. Pastikan variabel dan sistem pertidaksamaan sudah ditulis dengan jelas.';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 2) {
+                let model = document.getElementById('camper-model2').value;
+                let solutions = document.getElementById('camper-solutions2').value;
+                
+                if (model.length > 30 && solutions.length > 10) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🎯 Bagus! Anda berhasil membuat model tanpa panduan.';
+                    result.style.display = 'block';
+                    updateProgress('camper', 66);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Model atau solusi masih kurang lengkap. Coba lagi!';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 3) {
+                let comparison = document.getElementById('camper-comparison').value;
+                
+                if (comparison.length > 50) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🏅 Excellent! Anda telah menguasai pemodelan dan analisis sistem pertidaksamaan!';
+                    result.style.display = 'block';
+                    updateProgress('camper', 100);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Analisis perbandingan perlu lebih detail. Jelaskan alasan Anda.';
+                    result.style.display = 'block';
+                }
+            }
+        }
+
+        // Climber validation functions
+        function checkClimberAnswer(phase) {
+            let result = document.getElementById(`climber-result-${phase}`);
+            let nextPhase = document.getElementById(`climber-phase-${phase + 1}`);
+            
+            if (phase === 1) {
+                let context = document.getElementById('climber-context').value;
+                let variables = document.getElementById('climber-variables').value;
+                let system = document.getElementById('climber-system').value;
+                let solutions = document.getElementById('climber-solutions').value;
+                
+                if (context.length > 30 && variables.length > 10 && system.length > 30 && solutions.length > 20) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🚀 Model yang sangat kreatif! Mari kita eksplorasi lebih lanjut dengan modifikasi.';
+                    result.style.display = 'block';
+                    updateProgress('climber', 33);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Model perlu lebih lengkap dan detail. Pastikan semua komponen terisi dengan baik.';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 2) {
+                let modified = document.getElementById('climber-modified').value;
+                let impact = document.getElementById('climber-impact').value;
+                let newSolutions = document.getElementById('climber-new-solutions').value;
+                
+                if (modified.length > 30 && impact.length > 50 && newSolutions.length > 15) {
+                    result.className = 'validation-result correct';
+                    result.textContent = '🔥 Analisis adaptasi yang mengesankan! Anda memahami dinamika sistem dengan baik.';
+                    result.style.display = 'block';
+                    updateProgress('climber', 66);
+                    setTimeout(() => {
+                        nextPhase.style.display = 'block';
+                    }, 1500);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Analisis perlu lebih mendalam. Jelaskan dampak perubahan secara detail.';
+                    result.style.display = 'block';
+                }
+            } else if (phase === 3) {
+                let title = document.getElementById('climber-title').value;
+                let story = document.getElementById('climber-story').value;
+                let question = document.getElementById('climber-question').value;
+                let answerKey = document.getElementById('climber-answer-key').value;
+                
+                if (title.length > 5 && story.length > 50 && question.length > 20 && answerKey.length > 30) {
+                    result.className = 'validation-result correct';
+                    result.innerHTML = `
+                        <h4>🎨 Masalah Anda Siap!</h4>
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #28a745;">
+                            <h5>${title}</h5>
+                            <p><strong>Cerita:</strong> ${story}</p>
+                            <p><strong>Tantangan:</strong> ${question}</p>
+                            <p><small>Tingkat kesulitan: ${document.getElementById('climber-difficulty').value}/5</small></p>
+                        </div>
+                        <p>🏆 Selamat! Anda telah mencapai tingkat master dalam sistem pertidaksamaan linear!</p>
+                    `;
+                    result.style.display = 'block';
+                    updateProgress('climber', 100);
+                } else {
+                    result.className = 'validation-result incorrect';
+                    result.textContent = '❌ Masalah belum lengkap. Pastikan semua bagian terisi dengan detail yang cukup.';
+                    result.style.display = 'block';
+                }
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            // Auto-scroll to selected AQ content
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.aq-card')) {
+                    setTimeout(() => {
+                        document.querySelector('.content-area.active').scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }, 300);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
